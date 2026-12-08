@@ -209,9 +209,12 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = provider.settings;
+    return ListenableBuilder(
+      listenable: provider,
+      builder: (context, _) {
+        final s = provider.settings;
 
-    return Scaffold(
+        return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.darkSurfaceLow,
         title: const Text('Settings'),
@@ -491,6 +494,8 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

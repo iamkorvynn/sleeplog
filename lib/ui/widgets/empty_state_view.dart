@@ -20,16 +20,16 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28.0),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20.0),
         child: Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+            padding: const EdgeInsets.symmetric(horizontal: 22.0, vertical: 24.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.darkCardHover,
@@ -37,11 +37,11 @@ class EmptyStateView extends StatelessWidget {
                   ),
                   child: Icon(
                     icon,
-                    size: 42,
+                    size: 38,
                     color: AppColors.accentAmber,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 Text(
                   title,
                   textAlign: TextAlign.center,
@@ -62,7 +62,7 @@ class EmptyStateView extends StatelessWidget {
                   ),
                 ),
                 if (actionText != null && onAction != null) ...[
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   FilledButton.icon(
                     onPressed: onAction,
                     icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
