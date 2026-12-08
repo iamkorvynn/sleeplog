@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sleeplog/state/sleep_provider.dart';
 import 'package:sleeplog/ui/theme/app_colors.dart';
+import 'package:sleeplog/ui/theme/app_typography.dart';
 import 'package:sleeplog/utils/time_formatter.dart';
 import 'package:sleeplog/ui/widgets/metric_card.dart';
 import 'package:sleeplog/ui/widgets/empty_state_view.dart';
+import 'package:sleeplog/ui/widgets/sleep_charts.dart';
 import 'package:sleeplog/ui/screens/log_edit_sleep_screen.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -19,7 +21,10 @@ class StatsScreen extends StatelessWidget {
 
     if (nights.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Sleep Statistics')),
+        appBar: AppBar(
+          backgroundColor: AppColors.darkSurfaceLow,
+          title: const Text('Sleep Statistics'),
+        ),
         body: EmptyStateView(
           icon: Icons.bar_chart_rounded,
           title: 'No stats yet',
@@ -35,17 +40,41 @@ class StatsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sleep Statistics')),
+      appBar: AppBar(
+        backgroundColor: AppColors.darkSurfaceLow,
+        title: const Text('Sleep Statistics'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.darkCard,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.darkBorder),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.textSecondary),
+                  SizedBox(width: 6),
+                  Text(
+                    'Last 30d',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Section 1: Averages Overview
-            const Text(
-              'AVERAGES',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            const Text('AVERAGES', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -54,7 +83,8 @@ class StatsScreen extends StatelessWidget {
                     title: '7-Day Average',
                     value: TimeFormatter.formatDuration(stats.averageDuration7Days),
                     subtitle: 'Past week',
-                    icon: Icons.date_range_rounded,
+                    icon: Icons.schedule_rounded,
+                    iconColor: AppColors.accentAmber,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -62,15 +92,41 @@ class StatsScreen extends StatelessWidget {
                   child: MetricCard(
                     title: '30-Day Average',
                     value: TimeFormatter.formatDuration(stats.averageDuration30Days),
-                    subtitle: 'Past month',
-                    icon: Icons.calendar_month_rounded,
+                    subtitle: '${((stats.averageDuration30Days.inMinutes / (settings.goalHours * 60)) * 100).round()}% of goal',
+                    icon: Icons.date_range_rounded,
+                    iconColor: AppColors.secondary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // Section 2: Consistency & Debt
+            // Weekly Sleep Balance (Sleep-debt indicator card)
+            WeeklySleepBalanceCard(
+              stats: stats,
+              settings: settings,
+              nights: nights,
+            ),
+            const SizedBox(height: 14),
+
+            // Bedtime Consistency chart card
+            BedtimeConsistencyChartCard(
+              nights: nights,
+              settings: settings,
+              stats: stats,
+            ),
+            const SizedBox(height: 14),
+
+            // Quality Trend line chart card
+            QualityTrendChartCard(
+              nights: nights,
+              averageQuality: stats.averageQuality7Days > 0
+                  ? stats.averageQuality7Days
+                  : stats.averageQualityAllTime,
+            ),
+            const SizedBox(height: 14),
+
+            // Consistency & Records summary row
             Row(
               children: [
                 Expanded(
@@ -85,49 +141,27 @@ class StatsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: MetricCard(
-                    title: 'Sleep Debt',
-                    value: TimeFormatter.formatDebt(stats.sleepDebt7Days),
-                    subtitle: 'vs ${settings.goalHours.toStringAsFixed(1)}h goal',
-                    icon: Icons.hourglass_bottom_rounded,
-                    iconColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.warning : AppColors.success,
-                    accentColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.warning : AppColors.success,
+                    title: 'Longest Night',
+                    value: stats.longestNight != null ? TimeFormatter.formatDuration(stats.longestNight!.duration) : '--',
+                    subtitle: stats.longestNight != null ? TimeFormatter.formatDate(stats.longestNight!.bedtime) : null,
+                    icon: Icons.arrow_upward_rounded,
+                    iconColor: AppColors.accentAmber,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-
-            // Section 3: Records (Longest / Shortest)
-            Row(
-              children: [
-                Expanded(
-                  child: MetricCard(
-                    title: 'Longest Night',
-                    value: stats.longestNight != null ? TimeFormatter.formatDuration(stats.longestNight!.duration) : '--',
-                    subtitle: stats.longestNight != null ? TimeFormatter.formatDate(stats.longestNight!.bedtime) : null,
-                    icon: Icons.arrow_upward_rounded,
-                    iconColor: AppColors.success,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: MetricCard(
-                    title: 'Shortest Night',
-                    value: stats.shortestNight != null ? TimeFormatter.formatDuration(stats.shortestNight!.duration) : '--',
-                    subtitle: stats.shortestNight != null ? TimeFormatter.formatDate(stats.shortestNight!.bedtime) : null,
-                    icon: Icons.arrow_downward_rounded,
-                    iconColor: AppColors.danger,
-                  ),
-                ),
-              ],
+            MetricCard(
+              title: 'Shortest Night',
+              value: stats.shortestNight != null ? TimeFormatter.formatDuration(stats.shortestNight!.duration) : '--',
+              subtitle: stats.shortestNight != null ? TimeFormatter.formatDate(stats.shortestNight!.bedtime) : null,
+              icon: Icons.arrow_downward_rounded,
+              iconColor: AppColors.danger,
             ),
             const SizedBox(height: 20),
 
-            // Section 4: Goal Performance
-            const Text(
-              'GOAL PERFORMANCE',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            // Goal Performance section
+            const Text('GOAL PERFORMANCE', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -148,9 +182,9 @@ class StatsScreen extends StatelessWidget {
                     LinearProgressIndicator(
                       value: stats.goalMetPercentage / 100.0,
                       backgroundColor: AppColors.darkBorder,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accentAmber),
                       minHeight: 8,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -166,11 +200,8 @@ class StatsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Section 5: Quality Trend & Distribution
-            const Text(
-              'SLEEP QUALITY RATINGS',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            // Sleep Quality Ratings Distribution
+            const Text('SLEEP QUALITY RATINGS', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -218,7 +249,7 @@ class StatsScreen extends StatelessWidget {
                                 backgroundColor: AppColors.darkBorder,
                                 valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accentAmber),
                                 minHeight: 6,
-                                borderRadius: BorderRadius.circular(3),
+                                borderRadius: BorderRadius.circular(999),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -238,7 +269,7 @@ class StatsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
           ],
         ),
       ),
