@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sleeplog/state/sleep_provider.dart';
 import 'package:sleeplog/ui/theme/app_colors.dart';
+import 'package:sleeplog/ui/theme/app_typography.dart';
 import 'package:sleeplog/utils/time_formatter.dart';
 import 'package:sleeplog/ui/widgets/confirm_dialog.dart';
 
@@ -37,12 +38,18 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  void _stepGoal(double delta) {
+    final s = provider.settings;
+    final next = ((s.goalHours + delta) * 2).round() / 2.0;
+    final clamped = next.clamp(4.0, 12.0);
+    if (clamped != s.goalHours) {
+      provider.updateSettings(s.copyWith(goalHours: clamped));
+    }
+  }
+
   void _showExportDialog(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -51,7 +58,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             const Text(
               'Export Sleep Data',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -60,10 +67,13 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ListTile(
-              leading: const Icon(Icons.code_rounded, color: AppColors.primaryLight),
-              title: const Text('Export as JSON'),
-              subtitle: const Text('Complete backup with settings'),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.code_rounded, color: AppColors.accentAmber),
+              title: const Text('Export as JSON', style: TextStyle(color: AppColors.textPrimary)),
+              subtitle: const Text('Complete backup with settings', style: TextStyle(color: AppColors.textSecondary)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.darkBorder),
+              ),
               tileColor: AppColors.darkCard,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -74,9 +84,12 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 10),
             ListTile(
               leading: const Icon(Icons.table_chart_rounded, color: AppColors.secondary),
-              title: const Text('Export as CSV'),
-              subtitle: const Text('Spreadsheet compatible format'),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              title: const Text('Export as CSV', style: TextStyle(color: AppColors.textPrimary)),
+              subtitle: const Text('Spreadsheet compatible format', style: TextStyle(color: AppColors.textSecondary)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.darkBorder),
+              ),
               tileColor: AppColors.darkCard,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -100,7 +113,7 @@ class SettingsScreen extends StatelessWidget {
           child: SingleChildScrollView(
             child: SelectableText(
               data,
-              style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+              style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -132,10 +145,9 @@ class SettingsScreen extends StatelessWidget {
             TextField(
               controller: textController,
               maxLines: 6,
-              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+              style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: AppColors.textPrimary),
               decoration: const InputDecoration(
                 hintText: 'Paste exported JSON or CSV here...',
-                border: OutlineInputBorder(),
               ),
             ),
           ],
@@ -200,17 +212,38 @@ class SettingsScreen extends StatelessWidget {
     final s = provider.settings;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        backgroundColor: AppColors.darkSurfaceLow,
+        title: const Text('Settings'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.darkCardHover,
+                border: Border.all(color: AppColors.darkBorder),
+              ),
+              child: const Icon(Icons.nightlight_outlined, size: 18, color: AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // SLEEP GOAL SECTION
             const Text(
-              'SLEEP GOAL',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
+              'Customize your sleep schedule & app preferences',
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 18),
+
+            // SLEEP GOAL SECTION
+            const Text('SLEEP GOAL', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -218,25 +251,61 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Nightly Sleep Goal',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                        ),
-                        Text(
-                          '${s.goalHours.toStringAsFixed(1)} hours',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primaryLight),
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkSurfaceLow,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Nightly Sleep Goal',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Target nightly duration',
+                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _StepperButton(
+                                icon: Icons.remove_rounded,
+                                tooltip: 'Decrease sleep goal',
+                                onTap: () => _stepGoal(-0.5),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Text(
+                                  '${s.goalHours.toStringAsFixed(1)} hrs',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.accentAmber,
+                                  ),
+                                ),
+                              ),
+                              _StepperButton(
+                                icon: Icons.add_rounded,
+                                tooltip: 'Increase sleep goal',
+                                onTap: () => _stepGoal(0.5),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Target sleep duration to calculate goal streaks and sleep debt.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Slider(
                       value: s.goalHours,
                       min: 4.0,
@@ -251,30 +320,38 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
 
             // BEDTIME SCHEDULE & REMINDER SECTION
-            const Text(
-              'BEDTIME & REMINDERS',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            const Text('BEDTIME & REMINDERS', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: Column(
                 children: [
                   ListTile(
-                    title: const Text('Target Bedtime'),
-                    subtitle: const Text('Your intended sleep time each night'),
-                    trailing: Text(
-                      TimeFormatter.formatTimeOfDay(s.targetBedtimeHour, s.targetBedtimeMinute, use24HourFormat: s.use24HourFormat),
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primaryLight),
+                    leading: const Icon(Icons.schedule_rounded, color: AppColors.secondary),
+                    title: const Text('Target Bedtime', style: TextStyle(color: AppColors.textPrimary)),
+                    subtitle: const Text('Your intended sleep time each night', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkCardHover,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        TimeFormatter.formatTimeOfDay(s.targetBedtimeHour, s.targetBedtimeMinute, use24HourFormat: s.use24HourFormat),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.accentAmber),
+                      ),
                     ),
                     onTap: () => _updateBedtime(context),
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  const Divider(indent: 16, endIndent: 16),
                   SwitchListTile(
-                    title: const Text('Bedtime Reminder'),
-                    subtitle: Text('${s.bedtimeReminderMinutesBefore} minutes before target bedtime'),
+                    title: const Text('Bedtime Reminder', style: TextStyle(color: AppColors.textPrimary)),
+                    subtitle: Text(
+                      '${s.bedtimeReminderMinutesBefore} minutes before target bedtime',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    ),
                     value: s.bedtimeReminderEnabled,
                     onChanged: (val) {
                       provider.updateSettings(s.copyWith(bedtimeReminderEnabled: val));
@@ -282,13 +359,14 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   if (s.bedtimeReminderEnabled) ...[
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Reminder timing', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                           DropdownButton<int>(
                             value: s.bedtimeReminderMinutesBefore,
+                            dropdownColor: AppColors.darkCardHover,
                             underline: const SizedBox(),
                             items: const [
                               DropdownMenuItem(value: 15, child: Text('15 min before')),
@@ -306,10 +384,13 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  const Divider(indent: 16, endIndent: 16),
                   SwitchListTile(
-                    title: const Text('Morning Summary'),
-                    subtitle: Text('Reminder to log sleep at ${TimeFormatter.formatTimeOfDay(s.morningSummaryHour, s.morningSummaryMinute, use24HourFormat: s.use24HourFormat)}'),
+                    title: const Text('Morning Summary', style: TextStyle(color: AppColors.textPrimary)),
+                    subtitle: Text(
+                      'Daily sleep recap at ${TimeFormatter.formatTimeOfDay(s.morningSummaryHour, s.morningSummaryMinute, use24HourFormat: s.use24HourFormat)}',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    ),
                     value: s.morningSummaryEnabled,
                     onChanged: (val) {
                       provider.updateSettings(s.copyWith(morningSummaryEnabled: val));
@@ -317,63 +398,70 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   if (s.morningSummaryEnabled)
                     ListTile(
-                      title: const Text('Morning Reminder Time'),
-                      trailing: Text(
-                        TimeFormatter.formatTimeOfDay(s.morningSummaryHour, s.morningSummaryMinute, use24HourFormat: s.use24HourFormat),
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.accentAmber),
+                      title: const Text('Morning Reminder Time', style: TextStyle(color: AppColors.textPrimary)),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.darkCardHover,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          TimeFormatter.formatTimeOfDay(s.morningSummaryHour, s.morningSummaryMinute, use24HourFormat: s.use24HourFormat),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.accentAmber),
+                        ),
                       ),
                       onTap: () => _updateMorningSummaryTime(context),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
 
             // DISPLAY PREFERENCES SECTION
-            const Text(
-              'DISPLAY PREFERENCES',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            const Text('DISPLAY PREFERENCES', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: SwitchListTile(
-                title: const Text('24-Hour Clock'),
-                subtitle: Text(s.use24HourFormat ? 'Displaying 23:00' : 'Displaying 11:00 PM'),
+                title: const Text('24-Hour Clock', style: TextStyle(color: AppColors.textPrimary)),
+                subtitle: Text(
+                  s.use24HourFormat ? '24h format • Displaying 23:00' : '12h format • Displaying 11:00 PM',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                ),
                 value: s.use24HourFormat,
                 onChanged: (val) {
                   provider.updateSettings(s.copyWith(use24HourFormat: val));
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
 
             // DATA MANAGEMENT SECTION
-            const Text(
-              'DATA & PRIVACY',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: AppColors.textMuted),
-            ),
+            const Text('DATA & PRIVACY', style: AppTypography.sectionLabel),
             const SizedBox(height: 8),
             Card(
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.file_upload_outlined, color: AppColors.primaryLight),
-                    title: const Text('Export Sleep Data'),
-                    subtitle: const Text('Save backup as JSON or CSV'),
+                    leading: const Icon(Icons.download_rounded, color: AppColors.secondary),
+                    title: const Text('Export Sleep Data', style: TextStyle(color: AppColors.textPrimary)),
+                    subtitle: const Text('Save backup as JSON or CSV', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                     onTap: () => _showExportDialog(context),
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  const Divider(indent: 16, endIndent: 16),
                   ListTile(
-                    leading: const Icon(Icons.file_download_outlined, color: AppColors.secondary),
-                    title: const Text('Import Sleep Data'),
-                    subtitle: const Text('Restore records from backup'),
+                    leading: const Icon(Icons.upload_rounded, color: AppColors.accentAmber),
+                    title: const Text('Import Sleep Data', style: TextStyle(color: AppColors.textPrimary)),
+                    subtitle: const Text('Restore records from backup', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                     onTap: () => _showImportDialog(context),
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  const Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
-                    title: const Text('Clear All Data', style: TextStyle(color: AppColors.danger)),
-                    subtitle: const Text('Erase all sleep records from this device'),
+                    title: const Text('Clear All Data', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+                    subtitle: const Text('Erase all sleep records from this device', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    trailing: Icon(Icons.chevron_right_rounded, color: AppColors.danger.withAlpha(180)),
                     onTap: () => _confirmClearData(context),
                   ),
                 ],
@@ -382,17 +470,17 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ABOUT / LOCAL PRIVACY COMMITMENT
-            Center(
+            const Center(
               child: Column(
                 children: [
-                  const Icon(Icons.shield_outlined, size: 28, color: AppColors.textMuted),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'SleepLog v1.0.0',
+                  Icon(Icons.shield_outlined, size: 26, color: AppColors.textMuted),
+                  SizedBox(height: 6),
+                  Text(
+                    'SleepLog v1.1.0',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
+                  SizedBox(height: 2),
+                  Text(
                     '100% Local & Private. No accounts, no network calls.',
                     style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                   ),
@@ -401,6 +489,38 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 28),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StepperButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _StepperButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.darkCardHover,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Tooltip(
+          message: tooltip,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Icon(icon, size: 18, color: AppColors.textPrimary),
+          ),
         ),
       ),
     );
