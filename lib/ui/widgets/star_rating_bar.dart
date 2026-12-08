@@ -49,10 +49,10 @@ class StarRatingBar extends StatelessWidget {
               onTap: readOnly ? null : () => onRatingChanged?.call(starIndex),
               borderRadius: BorderRadius.circular(starSize / 2),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                padding: EdgeInsets.symmetric(horizontal: readOnly ? 2.0 : 4.0, vertical: 2.0),
                 child: Icon(
                   isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: isFilled ? AppColors.accentAmber : AppColors.textMuted,
+                  color: isFilled ? AppColors.accentAmber : AppColors.textMuted.withAlpha(140),
                   size: starSize,
                 ),
               ),
@@ -60,13 +60,20 @@ class StarRatingBar extends StatelessWidget {
           }),
         ),
         if (showLabel && rating > 0) ...[
-          const SizedBox(height: 4),
-          Text(
-            _getRatingLabel(rating),
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: AppColors.accentAmber,
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.accentAmber.withAlpha(24),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              _getRatingLabel(rating),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.accentAmber,
+              ),
             ),
           ),
         ],

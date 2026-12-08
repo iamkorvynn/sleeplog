@@ -13,18 +13,20 @@ class MoonIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = color ?? AppColors.accentAmber;
     return Container(
-      width: size + 16,
-      height: size + 16,
+      width: size + 20,
+      height: size + 20,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: (color ?? AppColors.accentAmber).withAlpha(30),
+        color: AppColors.darkCardHover,
+        border: Border.all(color: tint.withAlpha(45), width: 1),
       ),
       child: Center(
         child: Icon(
           Icons.nightlight_round,
           size: size,
-          color: color ?? AppColors.accentAmber,
+          color: tint,
         ),
       ),
     );
