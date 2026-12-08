@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sleeplog/state/sleep_provider.dart';
+import 'package:sleeplog/ui/theme/app_colors.dart';
 import 'package:sleeplog/ui/screens/dashboard_screen.dart';
 import 'package:sleeplog/ui/screens/history_screen.dart';
 import 'package:sleeplog/ui/screens/stats_screen.dart';
@@ -34,7 +35,7 @@ class _HomeShellState extends State<HomeShell> {
         if (widget.provider.isLoading) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(color: AppColors.accentAmber),
             ),
           );
         }
@@ -51,33 +52,41 @@ class _HomeShellState extends State<HomeShell> {
             index: _currentIndex,
             children: screens,
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.bedtime_outlined),
-                selectedIcon: Icon(Icons.bedtime_rounded),
-                label: 'Dashboard',
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.darkSurfaceLow,
+              border: Border(
+                top: BorderSide(color: AppColors.darkBorder, width: 1),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.history_rounded),
-                selectedIcon: Icon(Icons.history_toggle_off_rounded),
-                label: 'History',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart_rounded),
-                label: 'Stats',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Settings',
-              ),
-            ],
+            ),
+            child: NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard_rounded),
+                  label: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history_rounded),
+                  selectedIcon: Icon(Icons.history_rounded),
+                  label: 'History',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart_rounded),
+                  label: 'Stats',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings_rounded),
+                  label: 'Settings',
+                ),
+              ],
+            ),
           ),
-          floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
+          floatingActionButton: _currentIndex == 1
               ? FloatingActionButton(
                   onPressed: _openLogScreen,
                   tooltip: 'Log Sleep',

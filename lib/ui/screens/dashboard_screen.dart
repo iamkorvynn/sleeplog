@@ -30,51 +30,72 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SleepLog'),
+        backgroundColor: AppColors.darkSurfaceLow,
+        title: const Row(
+          children: [
+            Icon(Icons.nightlight_round, color: AppColors.accentAmber, size: 22),
+            SizedBox(width: 10),
+            Text('SleepLog'),
+          ],
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add_rounded),
-            tooltip: 'Log Sleep',
-            onPressed: () => _openLogScreen(context),
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.darkCard,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.darkBorder),
+              ),
+              child: const Text(
+                'Tonight',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Target bedtime reminder card
-            TargetBedtimeCard(settings: settings),
-            const SizedBox(height: 12),
-
-            // Last night's sleep summary
+            // Hero card: last night's sleep
             LastNightCard(
               night: provider.lastNight,
               goalHours: settings.goalHours,
               use24Hour: settings.use24HourFormat,
               onLogTap: () => _openLogScreen(context),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // Quick metrics row
+            // Bento metrics row: target bedtime + weekly average
             Row(
               children: [
+                Expanded(
+                  child: TargetBedtimeCard(settings: settings),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: WeeklyAverageCard(
                     averageDuration: stats.averageDuration7Days,
                     goalHours: settings.goalHours,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StreakCard(streak: stats.currentGoalStreak),
-                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // Additional stats row
+            // Full-width goal streak card
+            StreakCard(streak: stats.currentGoalStreak),
+            const SizedBox(height: 14),
+
+            // Supporting consistency & sleep debt row
             Row(
               children: [
                 Expanded(
@@ -95,15 +116,15 @@ class DashboardScreen extends StatelessWidget {
                     value: TimeFormatter.formatDebt(stats.sleepDebt7Days),
                     subtitle: 'vs ${settings.goalHours.toStringAsFixed(1)}h nightly goal',
                     icon: Icons.hourglass_bottom_rounded,
-                    iconColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.warning : AppColors.success,
-                    accentColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.warning : AppColors.success,
+                    iconColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.danger : AppColors.accentAmber,
+                    accentColor: stats.sleepDebt7Days.inMinutes > 0 ? AppColors.danger : AppColors.textSecondary,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
 
-            // Quick log action
+            // Primary moonlight gold CTA button
             QuickActionSection(onLogSleep: () => _openLogScreen(context)),
             const SizedBox(height: 24),
           ],
