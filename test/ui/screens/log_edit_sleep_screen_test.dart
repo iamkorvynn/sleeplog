@@ -50,5 +50,15 @@ void main() {
       await tester.pump();
       expect(provider.nights.length, 1);
     });
+
+    testWidgets('quality selector updates rating summary pill', (tester) async {
+      await tester.pumpWidget(MaterialApp(home: LogEditSleepScreen(provider: provider)));
+      expect(find.text('Restful (4/5)'), findsOneWidget);
+
+      final emptyStar = find.byIcon(Icons.star_outline_rounded);
+      await tester.tap(emptyStar.last);
+      await tester.pump();
+      expect(find.text('Excellent (5/5)'), findsOneWidget);
+    });
   });
 }

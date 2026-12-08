@@ -31,6 +31,7 @@ void main() {
       );
 
       expect(find.text('8h 00m'), findsOneWidget);
+      expect(find.text('100% of goal'), findsOneWidget);
       expect(find.text('Goal Met'), findsOneWidget);
       expect(find.text('Good rest'), findsOneWidget);
 

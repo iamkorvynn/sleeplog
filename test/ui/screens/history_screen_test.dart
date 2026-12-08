@@ -31,9 +31,37 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: HistoryScreen(provider: provider)));
       expect(find.text('All (2)'), findsOneWidget);
       expect(find.text('Goal Met (1)'), findsOneWidget);
+      expect(find.text('Week'), findsOneWidget);
+      expect(find.text('Month'), findsOneWidget);
+      expect(find.text('All Time'), findsOneWidget);
 
       await tester.tap(find.text('Goal Met (1)'));
       await tester.pump();
+      expect(find.text('8h 30m'), findsOneWidget);
+      expect(find.text('7h 00m'), findsNothing);
+    });
+
+    testWidgets('timeframe filter Week hides older nights', (tester) async {
+      final now = DateTime.now();
+      await provider.addNight(SleepNight(
+        id: 'recent',
+        bedtime: DateTime(now.year, now.month, now.day - 1, 23, 0),
+        wakeTime: DateTime(now.year, now.month, now.day, 7, 30),
+        quality: 5,
+      ));
+      await provider.addNight(SleepNight(
+        id: 'old',
+        bedtime: DateTime(2025, 1, 1, 23, 0),
+        wakeTime: DateTime(2025, 1, 2, 6, 0),
+        quality: 3,
+      ));
+
+      await tester.pumpWidget(MaterialApp(home: HistoryScreen(provider: provider)));
+      expect(find.text('All (2)'), findsOneWidget);
+
+      await tester.tap(find.text('Week'));
+      await tester.pump();
+      expect(find.text('All (1)'), findsOneWidget);
       expect(find.text('8h 30m'), findsOneWidget);
       expect(find.text('7h 00m'), findsNothing);
     });

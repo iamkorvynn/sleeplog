@@ -63,5 +63,26 @@ void main() {
 
       expect(provider.nights, isEmpty);
     });
+
+    testWidgets('sleep goal stepper adjusts goal hours by 0.5 and displays v1.1.0', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(MaterialApp(home: SettingsScreen(provider: provider)));
+      expect(provider.settings.goalHours, 8.0);
+      expect(find.text('8.0 hrs'), findsOneWidget);
+      expect(find.text('SleepLog v1.1.0'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(provider.settings.goalHours, 8.5);
+      expect(find.text('8.5 hrs'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.pump();
+      expect(provider.settings.goalHours, 8.0);
+    });
   });
 }
